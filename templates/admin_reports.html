@@ -1,0 +1,125 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Relatórios · {{ brand.company_name }}{% endblock %}
+{% block page_title %}Relatório diário{% endblock %}
+{% block page_subtitle %}Acompanhe faturamento, ticket médio, status e pedidos por data.{% endblock %}
+
+{% block content %}
+<section class="content-card mb-20">
+    <form method="get" class="filter-form">
+        <label>
+            <span>Data</span>
+            <input type="date" name="day" value="{{ day }}">
+        </label>
+        <button class="button button-secondary" type="submit">Atualizar</button>
+        <!--<a class="button button-ghost" href="{{ url_for('export_report_csv', day=day) }}">Exportar CSV</a>-->
+    </form>
+</section>
+
+<section class="stats-grid admin-stats-grid">
+    <article class="stat-card">
+        <span>Pedidos</span>
+        <strong>{{ summary.total_orders or 0 }}</strong>
+        <small>Pedidos lançados</small>
+    </article>
+    <article class="stat-card">
+        <span>Faturamento</span>
+        <strong>{{ currency(summary.revenue) }}</strong>
+        <small>Total do período</small>
+    </article>
+    <article class="stat-card">
+        <span>Ticket médio</span>
+        <strong>{{ currency(summary.average_ticket) }}</strong>
+        <small>Média por pedido</small>
+    </article>
+    <article class="stat-card">
+        <span>Entregues</span>
+        <strong>{{ summary.delivered or 0 }}</strong>
+        <small>{{ summary.delivery_orders or 0 }} pedidos de entrega</small>
+    </article>
+</section>
+
+<section class="content-grid two-up">
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Status do dia</h2>
+            </div>
+        </div>
+        {% if orders_by_status %}
+        <div class="list-stack compact">
+            {% for item in orders_by_status %}
+                <div class="list-item static-item">
+                    <div>
+                        <strong>{{ status_label(item.status) }}</strong>
+                        <span>Pedidos nesse status</span>
+                    </div>
+                    <div class="list-meta"><strong>{{ item.amount }}</strong></div>
+                </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">Nenhum pedido nessa data.</div>
+        {% endif %}
+    </article>
+
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Mais vendidos</h2>
+            </div>
+        </div>
+        {% if best_sellers %}
+        <div class="list-stack compact">
+            {% for item in best_sellers %}
+                <div class="list-item static-item">
+                    <div>
+                        <strong>{{ item.name }}</strong>
+                        <span>{{ item.qty }} unidades</span>
+                    </div>
+                    <div class="list-meta"><strong>{{ currency(item.revenue) }}</strong></div>
+                </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">Os produtos mais vendidos aparecem aqui quando houver pedidos.</div>
+        {% endif %}
+    </article>
+</section>
+
+<section class="content-card mt-20">
+    <div class="section-header compact">
+        <div>
+            <h2>Pedidos da data</h2>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Tipo</th>
+                    <th>Pagamento</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Hora</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in order_list %}
+                <tr>
+                    <td><a class="text-link" href="{{ url_for('admin_order_detail', order_id=order.id) }}">#{{ order.id }}</a></td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order_type_label(order.order_type) }}</td>
+                    <td>{{ payment_label(order.payment_method) }}</td>
+                    <td><span class="status-tag status-{{ order.status }}">{{ status_label(order.status) }}</span></td>
+                    <td>{{ currency(order.total) }}</td>
+                    <td>{{ order.created_at[11:16] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

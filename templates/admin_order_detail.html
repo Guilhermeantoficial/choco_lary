@@ -1,0 +1,104 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Pedido #{{ order.id }} · {{ brand.company_name }}{% endblock %}
+{% block page_title %}Pedido #{{ order.id }}{% endblock %}
+{% block page_subtitle %}Detalhes completos do pedido, itens, sabores e atualização de status.{% endblock %}
+
+{% block content %}
+<section class="detail-layout">
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Resumo</h2>
+            </div>
+            <span class="status-tag status-{{ order.status }}">{{ status_label(order.status) }}</span>
+        </div>
+
+        <div class="detail-grid">
+            <div>
+                <span class="detail-label">Cliente</span>
+                <strong>{{ order.customer_name }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Telefone</span>
+                <strong>{{ order.customer_phone or 'Não informado' }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Tipo</span>
+                <strong>{{ order_type_label(order.order_type) }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Pagamento</span>
+                <strong>{{ payment_label(order.payment_method) }}</strong>
+            </div>
+        </div>
+
+        <div class="money-summary">
+            <div class="money-row">
+                <span>Subtotal</span>
+                <strong>{{ currency(order.subtotal) }}</strong>
+            </div>
+            <div class="money-row">
+                <span>Taxa de entrega</span>
+                <strong>{{ currency(order.delivery_fee) }}</strong>
+            </div>
+            <div class="money-row total-row">
+                <span>Total</span>
+                <strong>{{ currency(order.total) }}</strong>
+            </div>
+        </div>
+
+        <div class="note-box">
+            <span class="detail-label">Sabores</span>
+            <p>{{ order.flavor_notes or 'Não informado.' }}</p>
+        </div>
+        {% if order.delivery_address %}
+        <div class="note-box">
+            <span class="detail-label">Endereço</span>
+            <p>{{ order.delivery_address }}</p>
+        </div>
+        {% endif %}
+        {% if order.notes %}
+        <div class="note-box">
+            <span class="detail-label">Observações</span>
+            <p>{{ order.notes }}</p>
+        </div>
+        {% endif %}
+
+        <div class="action-row">
+            <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}" class="inline-form status-form">
+                <select name="status">
+                    {% for key, label in status_choices.items() %}
+                        <option value="{{ key }}" {% if order.status == key %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button class="button button-secondary" type="submit">Atualizar status</button>
+            </form>
+            {% if whatsapp_link(order.customer_phone) %}
+                <a class="button button-ghost" href="{{ whatsapp_link(order.customer_phone) }}" target="_blank" rel="noreferrer">WhatsApp do cliente</a>
+            {% endif %}
+        </div>
+    </article>
+
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Itens</h2>
+            </div>
+        </div>
+        <div class="list-stack">
+            {% for item in items %}
+                <div class="list-item static-item">
+                    <div>
+                        <strong>{{ item.product_name }}</strong>
+                        <span>{{ item.quantity }} x {{ currency(item.unit_price) }}</span>
+                    </div>
+                    <div class="list-meta">
+                        <strong>{{ currency(item.total) }}</strong>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

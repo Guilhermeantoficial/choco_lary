@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Pedidos - {{ brand.company_name }}{% endblock %}
+{% block page_title %}Lançar pedido{% endblock %}
+{% block page_subtitle %}Fluxo simplificado para vender combos de docinhos, encomendas e presentes sem confusão.{% endblock %}
+
+{% block content %}
+<section class="grid-2 orders-layout">
+    <article class="card">
+        <div class="section-head">
+            <div>
+                <h3>Novo pedido</h3>
+                <span class="muted">Escolha os combos, informe os sabores e confirme o total.</span>
+            </div>
+            <span class="badge-soft">ChocoLary</span>
+        </div>
+
+        <div class="pricing-banner">
+            <strong>Cardápio principal de docinhos</strong>
+            <span>25 unidades = R$ 25,00 · 50 unidades = R$ 45,00 · 100 unidades = R$ 80,00</span>
+        </div>
+
+        {% if quick_pick_products %}
+            <div class="quick-picks">
+                {% for product in quick_pick_products %}
+                    <button
+                        type="button"
+                        class="quick-pick-card"
+                        data-quick-add="{{ product.id }}"
+                        data-product-name="{{ product.name }}"
+                    >
+                        <small>{{ product.category }}</small>
+                        <strong>{{ product.name }}</strong>
+                        <span>{{ currency(product.price) }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" id="order-form" class="form-grid form-order">
+            <div class="grid-2 compact-grid">
+                <label>
+                    <span>Cliente</span>
+                    <input type="text" name="customer_name" placeholder="Nome do cliente">
+                </label>
+                <label>
+                    <span>Telefone / WhatsApp</span>
+                    <input type="text" name="customer_phone" placeholder="(32) 99999-9999">
+                </label>
+            </div>
+
+            <div class="items-header">
+                <h4>Combos e produtos do pedido</h4>
+                <button type="button" class="button button-ghost button-small" id="add-item">Adicionar outro item</button>
+            </div>
+
+            <div id="items-list" class="items-list"></div>
+
+            <div class="flavor-card">
+                <div>
+                    <h4>Sabores escolhidos</h4>
+                    <span class="muted">Marque os sabores mais pedidos e complemente nos detalhes.</span>
+                </div>
+                <div class="flavor-grid">
+                    {% for flavor in flavor_options %}
+                        <label class="flavor-pill">
+                            <input type="checkbox" name="flavors[]" value="{{ flavor }}">
+                            <span>{{ flavor }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                <label>
+                    <span>Detalhes dos sabores</span>
+                    <textarea name="flavor_notes_custom" rows="2" placeholder="Ex.: 10 brigadeiros, 10 beijinhos e 5 paçoquinhas."></textarea>
+                </label>
+            </div>
+
+            <div class="grid-3 compact-grid">
+                <label>
+                    <span>Tipo do pedido</span>
+                    <select name="order_type" id="order-type">
+                        {% for value, label in order_type_choices.items() %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>
+                    <span>Pagamento</span>
+                    <select name="payment_method">
+                        {% for value, label in payment_choices.items() %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>
+                    <span>Status inicial</span>
+                    <select name="status">
+                        {% for value, label in status_choices.items() %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </div>
+
+            <div id="delivery-area" class="grid-2 compact-grid is-hidden">
+                <label>
+                    <span>Endereço de entrega</span>
+                    <input type="text" name="delivery_address" placeholder="Rua, número, bairro e referência">
+                </label>
+                <label>
+                    <span>Taxa de entrega</span>
+                    <input type="text" name="delivery_fee" id="delivery-fee" placeholder="0,00" value="0,00">
+                </label>
+            </div>
+
+            <label>
+                <span>Observações gerais</span>
+                <textarea name="notes" rows="3" placeholder="Ex.: pedido para aniversário, caixa para presente, entregar após 17h, cliente vai retirar."></textarea>
+            </label>
+
+            <div class="totals-panel">
+                <div class="total-line">
+                    <span>Subtotal dos itens</span>
+                    <strong id="order-subtotal">R$ 0,00</strong>
+                </div>
+                <div class="total-line">
+                    <span>Total estimado de docinhos</span>
+                    <strong id="order-units">0 un.</strong>
+                </div>
+                <div class="total-line is-hidden" id="delivery-total-line">
+                    <span>Taxa de entrega</span>
+                    <strong id="delivery-fee-total">R$ 0,00</strong>
+                </div>
+                <div class="order-total-box">
+                    <span>Total do pedido</span>
+                    <strong id="order-total">R$ 0,00</strong>
+                </div>
+            </div>
+
+            <button class="button" type="submit">Salvar pedido</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <div class="section-head">
+            <h3>Últimos pedidos</h3>
+            <a class="button button-ghost" href="{{ url_for('reports') }}">Relatório</a>
+        </div>
+
+        <div class="helper-panel">
+            <strong>Como essa tela ficou mais simples</strong>
+            <ul>
+                <li>os combos principais já aparecem em destaque</li>
+                <li>o valor total acompanha os preços reais do cardápio</li>
+                <li>os sabores ficam separados do preço, como no atendimento real</li>
+            </ul>
+        </div>
+
+        {% if orders %}
+            <div class="list-stack">
+                {% for order in orders %}
+                    <a class="list-item" href="{{ url_for('order_detail', order_id=order.id) }}">
+                        <div>
+                            <strong>Pedido #{{ order.id }} · {{ order.customer_name }}</strong>
+                            <span>{{ order_type_label(order.order_type) }} · {{ payment_label(order.payment_method) }}</span>
+                        </div>
+                        <div class="list-meta">
+                            <span class="status-tag status-{{ order.status }}">{{ status_label(order.status) }}</span>
+                            <strong>{{ currency(order.total) }}</strong>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">Os pedidos lançados vão aparecer aqui.</div>
+        {% endif %}
+    </article>
+</section>
+
+<script id="products-data" type="application/json">
+[
+    {% for product in products %}
+        {
+            "id": {{ product.id }},
+            "name": {{ product.name|tojson }},
+            "category": {{ product.category|tojson }},
+            "price": {{ '%.2f'|format(product.price) }}
+        }{% if not loop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
+{% endblock %}

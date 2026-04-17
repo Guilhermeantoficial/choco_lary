@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Pedido #{{ order.id }} - {{ brand.company_name }}{% endblock %}
+{% block page_title %}Pedido #{{ order.id }}{% endblock %}
+{% block page_subtitle %}Resumo do pedido com sabores, totais e atualização rápida de status.{% endblock %}
+
+{% block content %}
+<section class="grid-2 detail-layout">
+    <article class="card">
+        <div class="section-head">
+            <h3>Resumo do pedido</h3>
+            <span class="status-tag status-{{ order.status }}">{{ status_label(order.status) }}</span>
+        </div>
+
+        <div class="detail-grid">
+            <div>
+                <span class="detail-label">Cliente</span>
+                <strong>{{ order.customer_name }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Telefone</span>
+                <strong>{{ order.customer_phone or 'Não informado' }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Tipo</span>
+                <strong>{{ order_type_label(order.order_type) }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Pagamento</span>
+                <strong>{{ payment_label(order.payment_method) }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Criado em</span>
+                <strong>{{ order.created_at }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Atualizado em</span>
+                <strong>{{ order.updated_at }}</strong>
+            </div>
+        </div>
+
+        <div class="money-summary">
+            <div class="money-row">
+                <span>Subtotal dos itens</span>
+                <strong>{{ currency(order.subtotal) }}</strong>
+            </div>
+            <div class="money-row">
+                <span>Taxa de entrega</span>
+                <strong>{{ currency(order.delivery_fee) }}</strong>
+            </div>
+            <div class="money-row total">
+                <span>Total do pedido</span>
+                <strong>{{ currency(order.total) }}</strong>
+            </div>
+        </div>
+
+        <div class="note-box">
+            <span class="detail-label">Sabores escolhidos</span>
+            <p>{{ order.flavor_notes or 'Sabores não informados.' }}</p>
+        </div>
+
+        {% if order.delivery_address %}
+            <div class="note-box">
+                <span class="detail-label">Endereço de entrega</span>
+                <p>{{ order.delivery_address }}</p>
+            </div>
+        {% endif %}
+
+        <div class="note-box">
+            <span class="detail-label">Observações</span>
+            <p>{{ order.notes or 'Sem observações.' }}</p>
+        </div>
+
+        <div class="action-row">
+            {% if whatsapp_link(order.customer_phone) %}
+                <a class="button button-ghost" href="{{ whatsapp_link(order.customer_phone) }}" target="_blank" rel="noreferrer">Abrir WhatsApp</a>
+            {% endif %}
+            <a class="button button-ghost" href="{{ brand.instagram_url }}" target="_blank" rel="noreferrer">Instagram</a>
+        </div>
+
+        <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}" class="status-form">
+            <label>
+                <span>Atualizar status</span>
+                <select name="status">
+                    {% for value, label in status_choices.items() %}
+                        <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button class="button" type="submit">Atualizar</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <div class="section-head">
+            <h3>Itens</h3>
+            <a class="button button-ghost" href="{{ url_for('orders') }}">Novo pedido</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Qtd.</th>
+                        <th>Unitário</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.product_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ currency(item.unit_price) }}</td>
+                            <td>{{ currency(item.total) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'base_public.html' %}
+
+{% block title %}Cardápio · {{ brand.company_name }}{% endblock %}
+
+{% block content %}
+<section class="storefront-layout">
+    <article class="storefront-board">
+        <div class="board-ribbon-wrap">
+            <span class="board-ribbon">Cardápio de docinhos</span>
+        </div>
+        <p class="board-subtitle">Para festas de aniversário, eventos e momentos especiais</p>
+
+        <div class="storefront-pricing-grid">
+            {% for combo in combos %}
+                <article class="storefront-offer">
+                    <span>{{ combo.name.split(' ')[0] }} unidades</span>
+                    <strong>{{ currency(combo.price) }}</strong>
+                    <small>{{ combo.name }}</small>
+                </article>
+            {% endfor %}
+        </div>
+
+        <div class="board-divider"><span>Nossos sabores</span></div>
+
+        <div class="flavor-medal-grid">
+            {% for flavor in flavor_options %}
+                <span class="flavor-medal">{{ flavor }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="board-service-grid">
+            <div class="service-pill">
+                <strong>Faça sua encomenda</strong>
+                <span>WhatsApp {{ brand.whatsapp_display }}</span>
+            </div>
+            <div class="service-pill">
+                <strong>Pedido simples</strong>
+                <span>Retirada, entrega ou encomenda</span>
+            </div>
+            <div class="service-pill">
+                <strong>Atendimento local</strong>
+                <span>{{ brand.city }}</span>
+            </div>
+        </div>
+    </article>
+
+    <article class="content-card storefront-copy premium-surface">
+        <span class="eyebrow">Vitrine da ChocoLary</span>
+        <h1>Docinhos feitos para deixar sua comemoração ainda mais gostosa e especial.</h1>
+        <p>Escolha seu combo favorito, selecione os sabores e envie seu pedido com praticidade. A ChocoLary prepara cada encomenda com carinho para aniversários, presentes e momentos especiais.</p>
+
+        <div class="hero-actions">
+            <a class="button" href="{{ url_for('public_orders') }}">Fazer pedido</a>
+            <a class="button button-secondary" href="https://wa.me/{{ brand.whatsapp }}" target="_blank" rel="noreferrer">Falar no WhatsApp</a>
+        </div>
+
+        <div class="premium-feature-grid">
+            <article class="premium-feature">
+                <strong>Combos que facilitam</strong>
+                <p>25 por R$ 25,00 · 50 por R$ 45,00 · 100 por R$ 80,00.</p>
+            </article>
+            <article class="premium-feature">
+                <strong>Sabores para agradar</strong>
+                <p>Monte seu pedido com os sabores que mais combinam com o seu momento.</p>
+            </article>
+            <article class="premium-feature">
+                <strong>Pedido rápido e prático</strong>
+                <p>Você escolhe, envia e acompanha tudo com mais facilidade.</p>
+            </article>
+        </div>
+    </article>
+</section>
+
+<section class="combo-section">
+    <div class="section-header">
+        <div>
+            <span class="eyebrow">Combos principais</span>
+            <h2>Escolha a quantidade ideal para a sua comemoração</h2>
+        </div>
+        <a class="text-link" href="{{ url_for('public_orders') }}">Ir para pedidos</a>
+    </div>
+
+    <div class="combo-grid">
+        {% for combo in combos %}
+            <article class="combo-card combo-card-premium">
+                <span class="combo-amount">{{ combo.name.split(' ')[0] }} unidades</span>
+                <strong>{{ currency(combo.price) }}</strong>
+                <p>{{ combo.name }} com sabores à escolha e pedido direto pelo celular.</p>
+                <ul class="combo-feature-list">
+                    <li>Sabores selecionáveis</li>
+                    <li>Ideal para festas e encomendas</li>
+                    <li>Atendimento rápido no WhatsApp</li>
+                </ul>
+                <a class="button button-secondary" href="{{ url_for('public_orders') }}">Pedir este combo</a>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="menu-info-grid">
+    <article class="content-card premium-surface">
+        <div class="section-header compact">
+            <div>
+                <span class="eyebrow">Como pedir</span>
+                <h3>Fluxo simples para o cliente</h3>
+            </div>
+        </div>
+        <ol class="steps-list premium-steps">
+            <li>Escolha um ou mais combos da vitrine.</li>
+            <li>Selecione os sabores desejados.</li>
+            <li>Informe se será retirada, entrega ou encomenda.</li>
+            <li>Envie o pedido e acompanhe apenas os seus pedidos neste aparelho.</li>
+        </ol>
+    </article>
+
+    <article class="content-card premium-surface">
+        <div class="section-header compact">
+            <div>
+                <span class="eyebrow">Atendimento</span>
+                <h3>Informações úteis</h3>
+            </div>
+        </div>
+        <div class="info-list">
+            <div class="info-item">
+                <span>WhatsApp</span>
+                <strong>{{ brand.whatsapp_display }}</strong>
+            </div>
+            <div class="info-item">
+                <span>Instagram</span>
+                <strong>{{ brand.instagram_handle }}</strong>
+            </div>
+            <div class="info-item">
+                <span>Região</span>
+                <strong>{{ brand.city }}</strong>
+            </div>
+        </div>
+    </article>
+</section>
+
+{% if extras %}
+<section class="extras-section">
+    <div class="section-header">
+        <div>
+            <span class="eyebrow">Extras</span>
+            <h2>Presentes e complementos</h2>
+        </div>
+    </div>
+    <div class="extras-grid">
+        {% for extra in extras %}
+            <article class="mini-product-card premium-surface">
+                <strong>{{ extra.name }}</strong>
+                <span>{{ extra.category }}</span>
+                <strong class="price-highlight">{{ currency(extra.price) }}</strong>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

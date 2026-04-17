@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Painel - {{ brand.company_name }}{% endblock %}
+{% block page_title %}Painel do dia{% endblock %}
+{% block page_subtitle %}Acompanhe pedidos, encomendas, entregas e faturamento da {{ brand.company_short }}.{% endblock %}
+
+{% block content %}
+<section class="stats-grid">
+    <article class="stat-card accent-card">
+        <span>Pedidos hoje</span>
+        <strong>{{ summary.total_orders or 0 }}</strong>
+        <small>Movimento total do dia</small>
+    </article>
+    <article class="stat-card">
+        <span>Faturamento</span>
+        <strong>{{ currency(summary.revenue) }}</strong>
+        <small>Total lançado hoje</small>
+    </article>
+    <article class="stat-card">
+        <span>Em preparo</span>
+        <strong>{{ summary.preparo or 0 }}</strong>
+        <small>Produção em andamento</small>
+    </article>
+    <article class="stat-card">
+        <span>Entregas / Encomendas</span>
+        <strong>{{ (summary.entregas or 0) + (summary.encomendas or 0) }}</strong>
+        <small>{{ summary.entregas or 0 }} entregas · {{ summary.encomendas or 0 }} encomendas</small>
+    </article>
+</section>
+
+<section class="hero-card card">
+    <div>
+        <span class="eyebrow">Operação da marca</span>
+        <h3>{{ brand.company_name }}</h3>
+        <p>Fluxo pensado para atendimento rápido no celular: escolher combos de docinhos, informar sabores, calcular total e acompanhar status sem papel.</p>
+    </div>
+    <div class="hero-actions">
+        <a class="button" href="{{ url_for('orders') }}">Novo pedido</a>
+        <a class="button button-ghost" href="{{ url_for('products') }}">Editar cardápio</a>
+    </div>
+</section>
+
+<section class="grid-2">
+    <article class="card">
+        <div class="section-head">
+            <h3>Fila de atendimento</h3>
+            <a class="button button-ghost" href="{{ url_for('orders') }}">Lançar agora</a>
+        </div>
+        <div class="status-pills">
+            <span class="pill pill-new">Novos: {{ summary.novos or 0 }}</span>
+            <span class="pill pill-prep">Em preparo: {{ summary.preparo or 0 }}</span>
+            <span class="pill pill-done">Entregues: {{ summary.entregues or 0 }}</span>
+        </div>
+        {% if recent_orders %}
+            <div class="list-stack">
+                {% for order in recent_orders %}
+                    <a class="list-item" href="{{ url_for('order_detail', order_id=order.id) }}">
+                        <div>
+                            <strong>Pedido #{{ order.id }} · {{ order.customer_name }}</strong>
+                            <span>{{ order_type_label(order.order_type) }} · {{ payment_label(order.payment_method) }}</span>
+                        </div>
+                        <div class="list-meta">
+                            <span class="status-tag status-{{ order.status }}">{{ status_label(order.status) }}</span>
+                            <strong>{{ currency(order.total) }}</strong>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">Nenhum pedido lançado ainda hoje.</div>
+        {% endif %}
+    </article>
+
+    <article class="card">
+        <div class="section-head">
+            <h3>Mais vendidos hoje</h3>
+            <a class="button button-ghost" href="{{ url_for('reports') }}">Ver relatório</a>
+        </div>
+        {% if top_products %}
+            <div class="list-stack compact">
+                {% for item in top_products %}
+                    <div class="list-item static">
+                        <div>
+                            <strong>{{ loop.index }}. {{ item.name }}</strong>
+                            <span>Produto com maior saída do dia</span>
+                        </div>
+                        <div class="list-meta">
+                            <strong>{{ item.sold_qty }} un.</strong>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">Os combos e produtos mais vendidos aparecem aqui quando os pedidos forem lançados.</div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}{{ brand.company_name }}{% endblock %}</title>
+    <meta name="theme-color" content="#6b2f4e">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-badge">🍫</div>
+                <div>
+                    <h1>{{ brand.company_short }}</h1>
+                    <p>{{ brand.tagline }}</p>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <a href="{{ url_for('dashboard') }}" class="menu-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Painel</a>
+                <a href="{{ url_for('orders') }}" class="menu-link {% if request.endpoint in ['orders', 'order_detail'] %}active{% endif %}">Pedidos</a>
+                <a href="{{ url_for('products') }}" class="menu-link {% if request.endpoint == 'products' %}active{% endif %}">Cardápio</a>
+                <a href="{{ url_for('reports') }}" class="menu-link {% if request.endpoint == 'reports' %}active{% endif %}">Relatórios</a>
+            </nav>
+
+            <div class="sidebar-card">
+                <strong>{{ brand.company_name }}</strong>
+                <span>Controle de combos de docinhos, entregas, encomendas e presentes em uma tela pronta para celular.</span>
+                <a class="button button-ghost button-sidebar" href="{{ brand.instagram_url }}" target="_blank" rel="noreferrer">{{ brand.instagram_handle }}</a>
+            </div>
+        </aside>
+
+        <main class="content">
+            <header class="topbar">
+                <div>
+                    <h2>{% block page_title %}{% endblock %}</h2>
+                    <p>{% block page_subtitle %}{% endblock %}</p>
+                </div>
+                <div class="topbar-date">{{ now().strftime('%d/%m/%Y %H:%M') }}</div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <section class="flash-list">
+                        {% for category, message in messages %}
+                            <article class="flash flash-{{ category }}">{{ message }}</article>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

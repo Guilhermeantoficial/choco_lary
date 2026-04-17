@@ -1,0 +1,87 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Cardápio · {{ brand.company_name }}{% endblock %}
+{% block page_title %}Cardápio e preços{% endblock %}
+{% block page_subtitle %}Cadastre e ajuste os itens que aparecem para o cliente final.{% endblock %}
+
+{% block content %}
+<section class="content-grid two-up">
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Novo item</h2>
+                <p class="section-description">Cadastre combos, presentes ou produtos complementares.</p>
+            </div>
+        </div>
+        <div class="notice-box mb-16">
+            <strong>Padrão principal da ChocoLary</strong>
+            <p>25 docinhos = R$ 25,00 · 50 docinhos = R$ 45,00 · 100 docinhos = R$ 80,00</p>
+        </div>
+        <form method="post" class="form-grid">
+            <label>
+                <span>Nome do produto</span>
+                <input type="text" name="name" placeholder="Ex.: 25 Docinhos" required>
+            </label>
+            <label>
+                <span>Categoria</span>
+                <input type="text" name="category" placeholder="Ex.: Combos de docinhos">
+            </label>
+            <label>
+                <span>Preço</span>
+                <input type="text" name="price" placeholder="25,00" required>
+            </label>
+            <button class="button" type="submit">Salvar item</button>
+        </form>
+    </article>
+
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Itens cadastrados</h2>
+                <p class="section-description">Itens ativos aparecem no cardápio público.</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Categoria</th>
+                        <th>Preço</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td>{{ product.category }}</td>
+                        <td>{{ currency(product.price) }}</td>
+                        <td><span class="status-tag {% if product.active %}status-entregue{% else %}status-novo{% endif %}">{% if product.active %}Ativo{% else %}Inativo{% endif %}</span></td>
+                        <td>
+                            <details class="inline-details">
+                                <summary>Editar</summary>
+                                <form method="post" action="{{ url_for('edit_product', product_id=product.id) }}" class="inline-form">
+                                    <input type="text" name="name" value="{{ product.name }}" required>
+                                    <input type="text" name="category" value="{{ product.category }}">
+                                    <input type="text" name="price" value="{{ '%.2f'|format(product.price) }}" required>
+                                    <select name="active">
+                                        <option value="1" {% if product.active %}selected{% endif %}>Ativo</option>
+                                        <option value="0" {% if not product.active %}selected{% endif %}>Inativo</option>
+                                    </select>
+                                    <button class="button button-secondary button-small" type="submit">Salvar</button>
+                                </form>
+                            </details>
+                            <form method="post" action="{{ url_for('toggle_product', product_id=product.id) }}">
+                                <button class="button button-ghost button-small" type="submit">{% if product.active %}Desativar{% else %}Ativar{% endif %}</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{% endblock %}

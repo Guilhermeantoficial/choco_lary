@@ -1,0 +1,87 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Painel · {{ brand.company_name }}{% endblock %}
+{% block page_title %}Painel do dia{% endblock %}
+{% block page_subtitle %}Resumo da operação, fila de pedidos e produtos com maior saída.{% endblock %}
+
+{% block content %}
+<section class="stats-grid admin-stats-grid">
+    <article class="stat-card">
+        <span>Pedidos hoje</span>
+        <strong>{{ summary.total_orders or 0 }}</strong>
+        <small>Movimento do dia</small>
+    </article>
+    <article class="stat-card">
+        <span>Faturamento</span>
+        <strong>{{ currency(summary.revenue) }}</strong>
+        <small>Total de hoje</small>
+    </article>
+    <article class="stat-card">
+        <span>Em preparo</span>
+        <strong>{{ summary.preparo or 0 }}</strong>
+        <small>Pedidos na produção</small>
+    </article>
+    <article class="stat-card">
+        <span>Entregues</span>
+        <strong>{{ summary.entregues or 0 }}</strong>
+        <small>Pedidos concluídos</small>
+    </article>
+</section>
+
+<section class="content-grid two-up">
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Pedidos recentes</h2>
+                <p class="section-description">Últimos registros da operação.</p>
+            </div>
+            <a class="button button-secondary button-small" href="{{ url_for('admin_orders') }}">Gerenciar pedidos</a>
+        </div>
+        {% if recent_orders %}
+        <div class="list-stack">
+            {% for order in recent_orders %}
+                <a class="list-item" href="{{ url_for('admin_order_detail', order_id=order.id) }}">
+                    <div>
+                        <strong>Pedido #{{ order.id }} · {{ order.customer_name }}</strong>
+                        <span>{{ order_type_label(order.order_type) }} · {{ payment_label(order.payment_method) }}</span>
+                    </div>
+                    <div class="list-meta">
+                        <span class="status-tag status-{{ order.status }}">{{ status_label(order.status) }}</span>
+                        <strong>{{ currency(order.total) }}</strong>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">Nenhum pedido registrado ainda.</div>
+        {% endif %}
+    </article>
+
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Mais vendidos hoje</h2>
+                <p class="section-description">Produtos com maior saída no dia.</p>
+            </div>
+            <a class="button button-secondary button-small" href="{{ url_for('admin_reports') }}">Abrir relatórios</a>
+        </div>
+        {% if top_products %}
+        <div class="list-stack compact">
+            {% for item in top_products %}
+                <div class="list-item static-item">
+                    <div>
+                        <strong>{{ item.name }}</strong>
+                        <span>Produto com maior giro</span>
+                    </div>
+                    <div class="list-meta">
+                        <strong>{{ item.sold_qty }} un.</strong>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">Os produtos aparecem aqui quando os pedidos forem lançados.</div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Pedidos · {{ brand.company_name }}{% endblock %}
+{% block page_title %}Gestão de pedidos{% endblock %}
+{% block page_subtitle %}Lance pedidos no balcão e acompanhe a fila completa da doceria.{% endblock %}
+
+{% block content %}
+<section class="content-grid orders-admin-layout">
+    <form method="post" class="content-card order-form-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Novo pedido</h2>
+                <p class="section-description">Cadastro completo para balcão, retirada, entrega ou encomenda.</p>
+            </div>
+        </div>
+
+        <div class="form-grid three-columns">
+            <label>
+                <span>Cliente</span>
+                <input type="text" name="customer_name" required>
+            </label>
+            <label>
+                <span>Telefone</span>
+                <input type="text" name="customer_phone">
+            </label>
+            <label>
+                <span>Status</span>
+                <select name="status">
+                    {% for key, label in status_choices.items() %}
+                        <option value="{{ key }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Tipo</span>
+                <select name="order_type" id="order-type">
+                    {% for key, label in order_type_choices.items() %}
+                        <option value="{{ key }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Pagamento</span>
+                <select name="payment_method">
+                    {% for key, label in payment_choices.items() %}
+                        <option value="{{ key }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Taxa de entrega</span>
+                <input type="text" name="delivery_fee" id="delivery-fee" value="0,00">
+            </label>
+        </div>
+
+        <div class="highlight-panel">
+            <div class="section-header compact">
+                <div>
+                    <h3>Combos rápidos</h3>
+                    <p class="section-description">Atalhos para agilizar o lançamento.</p>
+                </div>
+            </div>
+            <div class="quick-combo-grid">
+                {% for product in quick_pick_products %}
+                    <button type="button" class="quick-combo-card" data-quick-add="{{ product.id }}">
+                        <span>{{ product.name.split(' ')[0] }} unidades</span>
+                        <strong>{{ currency(product.price) }}</strong>
+                        <small>{{ product.name }}</small>
+                    </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="items-box">
+            <div class="section-header compact">
+                <div>
+                    <h3>Itens</h3>
+                    <p class="section-description">Inclua combos e adicionais no mesmo pedido.</p>
+                </div>
+                <button type="button" class="button button-secondary button-small" id="add-item">Adicionar item</button>
+            </div>
+            <div id="items-list" class="items-list"></div>
+        </div>
+
+        <div class="form-grid">
+            <fieldset class="flavor-fieldset">
+                <legend>Sabores</legend>
+                <div class="checkbox-grid">
+                    {% for flavor in flavor_options %}
+                        <label class="check-card">
+                            <input type="checkbox" name="flavors[]" value="{{ flavor }}">
+                            <span>{{ flavor }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <label>
+                <span>Observação de sabores</span>
+                <textarea name="flavor_notes_custom" rows="2"></textarea>
+            </label>
+            <div id="delivery-area" class="delivery-box is-hidden">
+                <label>
+                    <span>Endereço de entrega</span>
+                    <textarea name="delivery_address" rows="3"></textarea>
+                </label>
+            </div>
+            <label>
+                <span>Observações gerais</span>
+                <textarea name="notes" rows="3"></textarea>
+            </label>
+        </div>
+
+        <div class="money-summary inline-summary">
+            <div class="money-row">
+                <span>Subtotal</span>
+                <strong id="order-subtotal">R$ 0,00</strong>
+            </div>
+            <div class="money-row">
+                <span>Docinhos</span>
+                <strong id="order-units">0 un.</strong>
+            </div>
+            <div class="money-row" id="delivery-total-line">
+                <span>Entrega</span>
+                <strong id="delivery-fee-total">R$ 0,00</strong>
+            </div>
+            <div class="money-row total-row">
+                <span>Total</span>
+                <strong id="order-total">R$ 0,00</strong>
+            </div>
+        </div>
+
+        <button class="button button-full" type="submit">Salvar pedido</button>
+
+        <script id="products-data" type="application/json">
+        [
+            {% for product in products %}
+                {
+                    "id": {{ product.id }},
+                    "name": {{ product.name|tojson }},
+                    "category": {{ product.category|tojson }},
+                    "price": {{ '%.2f'|format(product.price) }}
+                }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ]
+        </script>
+    </form>
+
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Fila recente</h2>
+                <p class="section-description">Últimos pedidos lançados no sistema.</p>
+            </div>
+        </div>
+        {% if orders %}
+        <div class="list-stack">
+            {% for order in orders %}
+                <a class="list-item" href="{{ url_for('admin_order_detail', order_id=order.id) }}">
+                    <div>
+                        <strong>Pedido #{{ order.id }} · {{ order.customer_name }}</strong>
+                        <span>{{ order_type_label(order.order_type) }} · {{ payment_label(order.payment_method) }}</span>
+                    </div>
+                    <div class="list-meta">
+                        <span class="status-tag status-{{ order.status }}">{{ status_label(order.status) }}</span>
+                        <strong>{{ currency(order.total) }}</strong>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">Ainda não há pedidos cadastrados.</div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

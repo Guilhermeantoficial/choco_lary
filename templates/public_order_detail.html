@@ -1,0 +1,107 @@
+{% extends 'base_public.html' %}
+
+{% block title %}Meu pedido #{{ order.id }} · {{ brand.company_name }}{% endblock %}
+
+{% block content %}
+<section class="section-header page-head">
+    <div>
+        <span class="eyebrow">Acompanhamento</span>
+        <h1>Pedido #{{ order.id }}</h1>
+        <p>Confira os itens, o total e o status do seu pedido.</p>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('public_orders') }}">Fazer novo pedido</a>
+</section>
+
+<section class="detail-layout public-detail-layout">
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Resumo</h2>
+                <p class="section-description">Pedido visível apenas por este link e por este aparelho.</p>
+            </div>
+            <span class="status-tag status-{{ order.status }}">{{ status_label(order.status) }}</span>
+        </div>
+
+        <div class="detail-grid">
+            <div>
+                <span class="detail-label">Cliente</span>
+                <strong>{{ order.customer_name }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Tipo</span>
+                <strong>{{ order_type_label(order.order_type) }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Pagamento</span>
+                <strong>{{ payment_label(order.payment_method) }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Telefone</span>
+                <strong>{{ order.customer_phone or 'Não informado' }}</strong>
+            </div>
+        </div>
+
+        <div class="money-summary">
+            <div class="money-row">
+                <span>Subtotal</span>
+                <strong>{{ currency(order.subtotal) }}</strong>
+            </div>
+            <div class="money-row">
+                <span>Taxa de entrega</span>
+                <strong>{{ currency(order.delivery_fee) }}</strong>
+            </div>
+            <div class="money-row total-row">
+                <span>Total</span>
+                <strong>{{ currency(order.total) }}</strong>
+            </div>
+        </div>
+
+        {% if order.flavor_notes %}
+        <div class="note-box">
+            <span class="detail-label">Sabores</span>
+            <p>{{ order.flavor_notes }}</p>
+        </div>
+        {% endif %}
+
+        {% if order.delivery_address %}
+        <div class="note-box">
+            <span class="detail-label">Endereço</span>
+            <p>{{ order.delivery_address }}</p>
+        </div>
+        {% endif %}
+
+        {% if order.notes %}
+        <div class="note-box">
+            <span class="detail-label">Observações</span>
+            <p>{{ order.notes }}</p>
+        </div>
+        {% endif %}
+    </article>
+
+    <article class="content-card">
+        <div class="section-header compact">
+            <div>
+                <h2>Itens do pedido</h2>
+            </div>
+        </div>
+        <div class="list-stack">
+            {% for item in items %}
+                <div class="list-item static-item">
+                    <div>
+                        <strong>{{ item.product_name }}</strong>
+                        <span>{{ item.quantity }} x {{ currency(item.unit_price) }}</span>
+                    </div>
+                    <div class="list-meta">
+                        <strong>{{ currency(item.total) }}</strong>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="notice-box mt-16">
+            <strong>Status atual</strong>
+            <p>{{ status_label(order.status) }}. Para ajustes urgentes, fale com a ChocoLary no WhatsApp.</p>
+        </div>
+        <a class="button button-full" href="https://wa.me/{{ brand.whatsapp }}" target="_blank" rel="noreferrer">Falar com a doceria</a>
+    </article>
+</section>
+{% endblock %}
