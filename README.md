@@ -22,7 +22,6 @@ Sistema local de pedidos para a ChocoLary, com duas experiências separadas:
 - gestão de todos os pedidos
 - atualização de status: novo, em preparo e entregue
 - relatório diário com faturamento, ticket médio e itens mais vendidos
-- exportação simples em CSV
 
 ## Padrão inicial do cardápio
 
